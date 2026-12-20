@@ -5,17 +5,18 @@ using namespace std;
 string digits[10] = {"零", "壹", "貳", "參", "肆", "伍", "陸", "柒", "捌", "玖"};
 string units[4] = {"", "拾", "佰", "仟"};
 
-string convertSection(int num, bool &hasZero) {
+string convertSection(int num) {
     string res = "";
     int d[4];
     for (int i = 0; i < 4; i++) {
         d[i] = num % 10;
         num /= 10;
     }
-    
+
+    bool hasZero = false;
     for (int i = 3; i >= 0; i--) {
         if (d[i] == 0) {
-            if (!res.empty() || hasZero) {
+            if (!res.empty()) {
                 hasZero = true;
             }
         } else {
@@ -31,44 +32,30 @@ string convertSection(int num, bool &hasZero) {
 
 int main() {
     int n;
-    
+
     while (cin >> n) {
         if (n == 0) {
             cout << "零\n";
             continue;
         }
-        
+
         int yi = n / 100000000;
         int wan = (n / 10000) % 10000;
         int one = n % 10000;
-        
+
         string ans = "";
-        bool hasZero = false;
-        
         if (yi > 0) {
-            ans += convertSection(yi, hasZero) + "億";
-            hasZero = false;
+            ans += convertSection(yi) + "億";
         }
         if (wan > 0) {
-            if (yi > 0 && wan < 1000) hasZero = true;
-            ans += convertSection(wan, hasZero) + "萬";
-            hasZero = false;
-        } else if (yi > 0) {
-            hasZero = true;
+            ans += convertSection(wan) + "萬";
         }
         if (one > 0) {
-            if ((yi > 0 || wan > 0) && one < 1000) {
-                if (one >= 100 && wan > 0 && wan % 10 == 0) {
-                    hasZero = false;
-                } else {
-                    hasZero = true;
-                }
-            }
-            ans += convertSection(one, hasZero);
+            ans += convertSection(one);
         }
-        
+
         cout << ans << "\n";
     }
-    
+
     return 0;
 }
